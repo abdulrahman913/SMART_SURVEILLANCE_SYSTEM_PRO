@@ -36,13 +36,16 @@ def send_push_notification(token, title, body, data=None):
 
 def notify_alert(alert):
     """
-    Sends notification for a specific alert.
-    In a real app, you'd fetch the user's FCM token from the database.
+    Sends notification for a specific alert to all users with an FCM token.
     """
-    # Mock token for demonstration
-    mock_token = "MOCK_DEVICE_TOKEN"
+    from django.contrib.auth import get_user_model
+    User = get_user_model()
     
-    title = f"New Alert: {alert.type}"
-    body = f"Camera {alert.camera.name} detected activity at {alert.timestamp.strftime('%H:%M')}"
+    # In a real high-scale app, you'd use a background task (e.g. Celery)
+    users_with_tokens = User.objects.exclude(fcm_token__isnull=True).exclude(fcm_token='')
     
-    send_push_notification(mock_token, title, body, data={"alert_id": str(alert.id)})
+    title = f"Alert: {alert.type} - {alert.severity.upper()}"
+    body = f"Camera '{alert.camera.name}' detected event at {alert.timestamp.strftime('%H:%M')}"
+    
+    for user in users_with_tokens:
+        send_push_notification(user.fcm_token, title, body, data={"alert_id": str(alert.id)})
