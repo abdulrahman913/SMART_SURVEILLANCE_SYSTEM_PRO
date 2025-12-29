@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { requestForToken, onMessageListener } from './firebase';
 
+import MainLayout from './components/layout/MainLayout';
 import LoginPage from './pages/Login/LoginPage';
 import DashboardPage from './pages/Dashboard/DashboardPage';
 import ForgotPasswordPage from './pages/PasswordReset/ForgotPasswordPage';
@@ -16,13 +17,18 @@ import WantedPersonsPage from './pages/WantedPersons/WantedPersonsPage';
 import SystemSettingsPage from './pages/SystemSettings/SystemSettingsPage';
 import ReportsPage from './pages/Reports/ReportsPage';
 
+// Simple ProtectedRoute component
+const ProtectedRoute = ({ children }) => {
+    const isAuthenticated = !!localStorage.getItem('token'); // Simplistic check
+    return isAuthenticated ? <MainLayout>{children}</MainLayout> : <Navigate to="/login" />;
+};
+
 function App() {
     useEffect(() => {
         requestForToken();
         onMessageListener()
             .then((payload) => {
                 console.log('Notification in foreground:', payload);
-                // Here you could show a toast notification
             })
             .catch((err) => console.log('Firebase error:', err));
     }, []);
@@ -30,17 +36,22 @@ function App() {
     return (
         <Router>
             <Routes>
+                {/* Public Routes */}
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/forgot-password" element={<ForgotPasswordPage />} />
                 <Route path="/reset-password/:uid/:token" element={<ResetPasswordPage />} />
-                <Route path="/dashboard" element={<DashboardPage />} />
-                <Route path="/cameras" element={<CameraManagementPage />} />
-                <Route path="/live" element={<LiveMonitoringPage />} />
-                <Route path="/alerts" element={<AlertsLogPage />} />
-                <Route path="/users" element={<UserManagementPage />} />
-                <Route path="/wanted" element={<WantedPersonsPage />} />
-                <Route path="/settings" element={<SystemSettingsPage />} />
-                <Route path="/reports" element={<ReportsPage />} />
+
+                {/* Protected Routes */}
+                <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
+                <Route path="/cameras" element={<ProtectedRoute><CameraManagementPage /></ProtectedRoute>} />
+                <Route path="/live" element={<ProtectedRoute><LiveMonitoringPage /></ProtectedRoute>} />
+                <Route path="/alerts" element={<ProtectedRoute><AlertsLogPage /></ProtectedRoute>} />
+                <Route path="/users" element={<ProtectedRoute><UserManagementPage /></ProtectedRoute>} />
+                <Route path="/wanted" element={<ProtectedRoute><WantedPersonsPage /></ProtectedRoute>} />
+                <Route path="/settings" element={<ProtectedRoute><SystemSettingsPage /></ProtectedRoute>} />
+                <Route path="/reports" element={<ProtectedRoute><ReportsPage /></ProtectedRoute>} />
+
+                {/* Redirects */}
                 <Route path="/" element={<Navigate to="/dashboard" replace />} />
             </Routes>
         </Router>

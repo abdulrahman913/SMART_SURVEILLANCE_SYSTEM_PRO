@@ -1,111 +1,86 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import Sidebar from '../../components/Sidebar';
-import authService from '../../services/auth.service';
-import alertService from '../../services/alert.service';
+import React, { useState } from 'react';
 
 const AlertsLogPage = () => {
-    const [alerts, setAlerts] = useState([]);
     const [filter, setFilter] = useState('all');
-    const [loading, setLoading] = useState(true);
-    const navigate = useNavigate();
 
-    useEffect(() => {
-        if (!authService.getCurrentUser()) {
-            navigate('/login');
-            return;
-        }
+    const alerts = [
+        { id: 1, type: 'Face Match', camera: 'Main Entrance', time: '2025-12-29 18:30:12', severity: 'high', description: 'Matched with target: ID-7742 (John Doe)' },
+        { id: 2, type: 'Motion Detected', camera: 'Parking Lot', time: '2025-12-29 18:15:45', severity: 'medium', description: 'Significant motion in restricted zone after hours.' },
+        { id: 3, type: 'Unauthorized Access', camera: 'Server Room', time: '2025-12-29 17:45:22', severity: 'high', description: 'Invalid keycard attempt at secure portal.' },
+        { id: 4, type: 'Crowd Gathering', camera: 'Lobby', time: '2025-12-29 17:10:05', severity: 'low', description: 'Unusual density of persons detected in main lobby.' },
+    ];
 
-        const fetchAlerts = async () => {
-            setLoading(true);
-            try {
-                const params = filter !== 'all' ? { severity: filter } : {};
-                const data = await alertService.getAlerts(params);
-                setAlerts(data);
-            } catch (error) {
-                console.error("Failed to fetch alerts", error);
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        fetchAlerts();
-    }, [navigate, filter]);
+    const filteredAlerts = filter === 'all' ? alerts : alerts.filter(a => a.severity === filter);
 
     return (
-        <div className="flex h-screen bg-dark-bg text-gray-100 font-sans overflow-hidden">
-            <Sidebar />
-
-            <main className="flex-1 p-8 overflow-y-auto h-full custom-scrollbar">
-                <header className="flex justify-between items-center mb-8">
-                    <div>
-                        <h2 className="text-2xl font-bold text-white font-display">Alerts History</h2>
-                        <p className="text-gray-400 mt-1">Review and manage system-wide security alerts</p>
-                    </div>
-                    <div className="flex gap-2">
-                        {['all', 'high', 'medium', 'low'].map(s => (
-                            <button
-                                key={s}
-                                onClick={() => setFilter(s)}
-                                className={`px-4 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all border ${filter === s
-                                        ? 'bg-primary-500 border-primary-400 text-white shadow-lg shadow-primary-500/20'
-                                        : 'bg-white/5 border-white/10 text-gray-400 hover:bg-white/10'
-                                    }`}
-                            >
-                                {s}
-                            </button>
-                        ))}
-                    </div>
-                </header>
-
-                <div className="glass-panel rounded-2xl border border-white/10 overflow-hidden">
-                    <div className="overflow-x-auto text-left">
-                        <table className="w-full">
-                            <thead>
-                                <tr className="bg-white/5 border-b border-white/10 text-gray-400 text-xs uppercase tracking-widest font-bold">
-                                    <th className="px-6 py-4">Alert Type</th>
-                                    <th className="px-6 py-4">Detected By</th>
-                                    <th className="px-6 py-4">Timestamp</th>
-                                    <th className="px-6 py-4">Severity</th>
-                                    <th className="px-6 py-4">Description</th>
-                                    <th className="px-6 py-4 text-right">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-white/5">
-                                {loading ? (
-                                    <tr><td colSpan="6" className="p-12 text-center text-gray-500">Loading alerts database...</td></tr>
-                                ) : alerts.length === 0 ? (
-                                    <tr><td colSpan="6" className="p-12 text-center text-gray-500">No alerts found matching current filter.</td></tr>
-                                ) : alerts.map(alert => (
-                                    <tr key={alert.id} className="hover:bg-primary-500/5 transition-colors group border-white/5">
-                                        <td className="px-6 py-4">
-                                            <div className="text-sm font-bold text-white group-hover:text-primary-400 transition-colors uppercase">{alert.type}</div>
-                                        </td>
-                                        <td className="px-6 py-4 text-sm text-gray-400">{alert.camera_name || 'System'}</td>
-                                        <td className="px-6 py-4 text-sm text-gray-500 font-mono">
-                                            {new Date(alert.timestamp).toLocaleString()}
-                                        </td>
-                                        <td className="px-6 py-4">
-                                            <span className={`px-2 py-1 rounded text-[10px] uppercase font-bold tracking-widest border ${alert.severity === 'high' ? 'bg-red-500/10 border-red-500/20 text-red-500' :
-                                                    alert.severity === 'medium' ? 'bg-orange-500/10 border-orange-500/20 text-orange-500' :
-                                                        'bg-green-500/10 border-green-500/20 text-green-500'
-                                                }`}>
-                                                {alert.severity}
-                                            </span>
-                                        </td>
-                                        <td className="px-6 py-4 text-sm text-gray-400 italic max-w-xs truncate">
-                                            {alert.description || 'Activity detected by vision sensor.'}
-                                        </td>
-                                        <td className="px-6 py-4 text-right">
-                                            <button className="text-primary-400 hover:text-primary-300 text-xs font-bold uppercase tracking-tighter">Review Event</button>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
+        <div className="space-y-6">
+            <header className="flex justify-between items-center">
+                <div>
+                    <h1 className="text-3xl font-bold text-white">Alerts Archive</h1>
+                    <p className="text-dark-muted mt-1">Detailed history of all system-generated security alerts.</p>
                 </div>
-            </main>
+
+                <div className="flex gap-2">
+                    {['all', 'high', 'medium', 'low'].map((f) => (
+                        <button
+                            key={f}
+                            onClick={() => setFilter(f)}
+                            className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all border ${filter === f
+                                    ? 'bg-primary-500 border-primary-500 text-white shadow-glow'
+                                    : 'bg-white/5 border-white/10 text-dark-muted hover:bg-white/10'
+                                }`}
+                        >
+                            {f}
+                        </button>
+                    ))}
+                </div>
+            </header>
+
+            <div className="glass-panel rounded-2xl overflow-hidden">
+                <table className="w-full text-left">
+                    <thead>
+                        <tr className="border-b border-white/5 bg-white/5">
+                            <th className="px-6 py-4 text-xs font-bold text-dark-muted uppercase tracking-wider">Status</th>
+                            <th className="px-6 py-4 text-xs font-bold text-dark-muted uppercase tracking-wider">Alert Type</th>
+                            <th className="px-6 py-4 text-xs font-bold text-dark-muted uppercase tracking-wider">Camera/Location</th>
+                            <th className="px-6 py-4 text-xs font-bold text-dark-muted uppercase tracking-wider">Timestamp</th>
+                            <th className="px-6 py-4 text-xs font-bold text-dark-muted uppercase tracking-wider text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody className="divide-y divide-white/5">
+                        {filteredAlerts.map((alert) => (
+                            <tr key={alert.id} className="hover:bg-white/5 transition-colors group">
+                                <td className="px-6 py-5">
+                                    <span className={`px-2 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider ${alert.severity === 'high' ? 'bg-accent-rose/20 text-accent-rose' :
+                                            alert.severity === 'medium' ? 'bg-accent-teal/20 text-accent-teal' :
+                                                'bg-white/10 text-dark-muted'
+                                        }`}>
+                                        {alert.severity}
+                                    </span>
+                                </td>
+                                <td className="px-6 py-5">
+                                    <p className="text-sm font-bold text-white mb-1">{alert.type}</p>
+                                    <p className="text-xs text-dark-muted line-clamp-1">{alert.description}</p>
+                                </td>
+                                <td className="px-6 py-5">
+                                    <p className="text-sm text-white font-medium">{alert.camera}</p>
+                                </td>
+                                <td className="px-6 py-5">
+                                    <p className="text-xs text-dark-muted">{alert.time}</p>
+                                </td>
+                                <td className="px-6 py-5 text-right">
+                                    <button className="text-primary-400 hover:text-primary-300 text-xs font-bold uppercase tracking-widest transition-colors mr-4">Preview</button>
+                                    <button className="text-dark-muted hover:text-white transition-colors">
+                                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" />
+                                        </svg>
+                                    </button>
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
         </div>
     );
 };

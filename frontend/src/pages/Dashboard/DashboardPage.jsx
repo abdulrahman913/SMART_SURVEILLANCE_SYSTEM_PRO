@@ -1,154 +1,105 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import Sidebar from '../../components/Sidebar';
-import authService from '../../services/auth.service';
-import cameraService from '../../services/camera.service';
-import alertService from '../../services/alert.service';
 
 const DashboardPage = () => {
     const [stats, setStats] = useState({
-        activeCameras: 0,
-        alertsToday: 0,
-        storageUsed: '842 GB',
-        systemLoad: '42%'
+        activeCameras: 12,
+        totalAlertsToday: 45,
+        targetMatches: 3,
+        systemStatus: 'Optimal'
     });
 
-    const [alerts, setAlerts] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const navigate = useNavigate();
-
-    useEffect(() => {
-        if (!authService.getCurrentUser()) {
-            navigate('/login');
-            return;
-        }
-
-        const fetchData = async () => {
-            try {
-                const camerasData = await cameraService.getCameras();
-                const alertsData = await alertService.getAlerts();
-
-                setStats(prev => ({
-                    ...prev,
-                    activeCameras: camerasData.filter(c => c.status === 'online').length,
-                    alertsToday: alertsData.length
-                }));
-                setAlerts(alertsData.slice(0, 5));
-            } catch (error) {
-                console.error("Failed to fetch dashboard data", error);
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        fetchData();
-    }, [navigate]);
+    const recentAlerts = [
+        { id: 1, type: 'Face Match', camera: 'Main Entrance', time: '2 mins ago', severity: 'high' },
+        { id: 2, type: 'Motion Detected', camera: 'Parking Lot', time: '15 mins ago', severity: 'medium' },
+        { id: 3, type: 'Unauthorized Access', camera: 'Server Room', time: '1 hour ago', severity: 'high' },
+    ];
 
     return (
-        <div className="flex h-screen bg-dark-bg text-gray-100 font-sans overflow-hidden">
-            <Sidebar />
+        <div className="space-y-8">
+            <header className="flex justify-between items-end">
+                <div>
+                    <h1 className="text-3xl font-bold text-white">System Dashboard</h1>
+                    <p className="text-dark-muted mt-1">Real-time overview of your surveillance network.</p>
+                </div>
+                <div className="text-right">
+                    <p className="text-sm text-dark-muted">Last updated</p>
+                    <p className="text-white font-medium">Just now</p>
+                </div>
+            </header>
 
-            <main className="flex-1 overflow-y-auto p-4 md:p-8 custom-scrollbar">
-                <header className="flex justify-between items-center mb-8">
-                    <div>
-                        <h2 className="text-2xl font-bold text-white font-display">Dashboard Overview</h2>
-                        <p className="text-gray-400 mt-1">Real-time system status and analytics</p>
+            {/* Stats Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                {[
+                    { label: 'Active Cameras', value: stats.activeCameras, color: 'text-primary-400', icon: 'M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z' },
+                    { label: 'Alerts Today', value: stats.totalAlertsToday, color: 'text-accent-rose', icon: 'M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9' },
+                    { label: 'Target Matches', value: stats.targetMatches, color: 'text-accent-teal', icon: 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z' },
+                    { label: 'System Status', value: stats.systemStatus, color: 'text-green-400', icon: 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z' },
+                ].map((stat, i) => (
+                    <div key={i} className="glass-panel p-6 rounded-2xl flex items-center gap-4">
+                        <div className={`w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center ${stat.color}`}>
+                            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={stat.icon} />
+                            </svg>
+                        </div>
+                        <div>
+                            <p className="text-sm text-dark-muted font-medium">{stat.label}</p>
+                            <p className="text-2xl font-bold text-white">{stat.value}</p>
+                        </div>
                     </div>
-                    <div className="flex items-center gap-4">
-                        <span className="flex items-center gap-2 text-xs text-green-400 bg-green-500/10 px-3 py-1 rounded-full border border-green-500/20">
-                            <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
-                            System Live
-                        </span>
-                    </div>
-                </header>
+                ))}
+            </div>
 
-                {/* Stats Grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-                    <div className="glass-panel p-6 rounded-2xl border border-white/10 hover:border-primary-500/30 transition-all group">
-                        <div className="text-gray-400 text-sm mb-2 group-hover:text-primary-400 transition-colors">Active Cameras</div>
-                        <div className="text-3xl font-bold text-white">{stats.activeCameras}</div>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                {/* Activity Graph Placeholder */}
+                <div className="lg:col-span-2 glass-panel p-6 rounded-2xl h-[400px] flex flex-col">
+                    <div className="flex justify-between items-center mb-6">
+                        <h2 className="text-xl font-bold text-white">Alert Activity</h2>
+                        <select className="bg-white/5 border border-white/10 rounded-lg px-3 py-1 text-sm text-dark-text outline-none">
+                            <option>Last 24 Hours</option>
+                            <option>Last 7 Days</option>
+                        </select>
                     </div>
-                    <div className="glass-panel p-6 rounded-2xl border border-white/10 hover:border-accent-purple/30 transition-all group">
-                        <div className="text-gray-400 text-sm mb-2 group-hover:text-accent-purple transition-colors">Alerts Today</div>
-                        <div className="text-3xl font-bold text-white">{stats.alertsToday}</div>
+                    <div className="flex-1 flex items-end gap-2 px-2">
+                        {[40, 65, 30, 85, 45, 70, 55, 90, 60, 75, 50, 80].map((h, i) => (
+                            <div key={i} className="flex-1 bg-primary-500/20 rounded-t-lg transition-all duration-500 hover:bg-primary-500/40 relative group" style={{ height: `${h}%` }}>
+                                <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-white/10 backdrop-blur-md px-2 py-1 rounded text-xs opacity-0 group-hover:opacity-100 transition-opacity">
+                                    {h}
+                                </div>
+                            </div>
+                        ))}
                     </div>
-                    <div className="glass-panel p-6 rounded-2xl border border-white/10 hover:border-accent-teal/30 transition-all group">
-                        <div className="text-gray-400 text-sm mb-2 group-hover:text-accent-teal transition-colors">Storage Used</div>
-                        <div className="text-3xl font-bold text-white">{stats.storageUsed}</div>
-                    </div>
-                    <div className="glass-panel p-6 rounded-2xl border border-white/10 hover:border-primary-500/30 transition-all group">
-                        <div className="text-gray-400 text-sm mb-2 group-hover:text-primary-400 transition-colors">System Load</div>
-                        <div className="text-3xl font-bold text-white">{stats.systemLoad}</div>
+                    <div className="flex justify-between mt-4 text-xs text-dark-muted px-2">
+                        <span>00:00</span>
+                        <span>06:00</span>
+                        <span>12:00</span>
+                        <span>18:00</span>
+                        <span>23:59</span>
                     </div>
                 </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                    {/* Recent Alerts Table */}
-                    <div className="lg:col-span-2 glass-panel rounded-2xl border border-white/10 overflow-hidden">
-                        <div className="p-6 border-b border-white/10 flex justify-between items-center">
-                            <h3 className="font-bold text-white">Recent Alerts</h3>
-                            <button className="text-primary-400 text-sm hover:underline">View All</button>
-                        </div>
-                        <div className="overflow-x-auto">
-                            <table className="w-full text-left">
-                                <thead className="bg-white/5 text-gray-400 text-xs uppercase tracking-wider font-bold">
-                                    <tr>
-                                        <th className="px-6 py-4 font-primary">Type</th>
-                                        <th className="px-6 py-4 font-primary">Camera</th>
-                                        <th className="px-6 py-4 font-primary">Time</th>
-                                        <th className="px-6 py-4 font-primary">Severity</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-white/5">
-                                    {loading ? (
-                                        <tr><td colSpan="4" className="p-6 text-center text-gray-500">Loading...</td></tr>
-                                    ) : alerts.length === 0 ? (
-                                        <tr><td colSpan="4" className="p-6 text-center text-gray-500">No recent alerts</td></tr>
-                                    ) : alerts.map(alert => (
-                                        <tr key={alert.id} className="hover:bg-white/5 transition-colors cursor-pointer group">
-                                            <td className="px-6 py-4 text-sm text-white font-medium group-hover:text-primary-400">{alert.type}</td>
-                                            <td className="px-6 py-4 text-sm text-gray-400">{alert.camera_name || 'System'}</td>
-                                            <td className="px-6 py-4 text-sm text-gray-500">{new Date(alert.timestamp).toLocaleTimeString()}</td>
-                                            <td className="px-6 py-4">
-                                                <span className={`px-2 py-1 rounded text-[10px] uppercase font-bold tracking-wider ${alert.severity === 'high' ? 'bg-red-500/10 text-red-500' :
-                                                        alert.severity === 'medium' ? 'bg-orange-500/10 text-orange-500' :
-                                                            'bg-green-500/10 text-green-500'
-                                                    }`}>
-                                                    {alert.severity}
-                                                </span>
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
+                {/* Recent Alerts */}
+                <div className="glass-panel p-6 rounded-2xl flex flex-col">
+                    <h2 className="text-xl font-bold text-white mb-6">Recent Alerts</h2>
+                    <div className="space-y-4 flex-1 overflow-y-auto custom-scrollbar pr-2">
+                        {recentAlerts.map(alert => (
+                            <div key={alert.id} className="p-4 rounded-xl bg-white/5 hover:bg-white/10 transition-colors cursor-pointer group border border-transparent hover:border-white/10">
+                                <div className="flex justify-between items-start mb-1">
+                                    <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider ${alert.severity === 'high' ? 'bg-accent-rose/20 text-accent-rose' : 'bg-accent-teal/20 text-accent-teal'
+                                        }`}>
+                                        {alert.severity}
+                                    </span>
+                                    <span className="text-xs text-dark-muted">{alert.time}</span>
+                                </div>
+                                <h3 className="text-sm font-semibold text-white group-hover:text-primary-400 transition-colors">{alert.type}</h3>
+                                <p className="text-xs text-dark-muted">{alert.camera}</p>
+                            </div>
+                        ))}
                     </div>
-
-                    {/* Quick Settings / Status Panel */}
-                    <div className="glass-panel p-6 rounded-2xl border border-white/10 flex flex-col gap-6">
-                        <h3 className="font-bold text-white">System Health</h3>
-                        <div className="space-y-4">
-                            <div className="flex justify-between items-center">
-                                <span className="text-sm text-gray-400">Database</span>
-                                <span className="w-2 h-2 bg-green-500 rounded-full shadow-[0_0_8px_rgba(34,197,94,0.6)]"></span>
-                            </div>
-                            <div className="flex justify-between items-center">
-                                <span className="text-sm text-gray-400">AI Processing</span>
-                                <span className="w-2 h-2 bg-green-500 rounded-full shadow-[0_0_8px_rgba(34,197,94,0.6)]"></span>
-                            </div>
-                            <div className="flex justify-between items-center">
-                                <span className="text-sm text-gray-400">Redis Cache</span>
-                                <span className="w-2 h-2 bg-green-500 rounded-full shadow-[0_0_8px_rgba(34,197,94,0.6)]"></span>
-                            </div>
-                        </div>
-                        <div className="mt-auto border-t border-white/10 pt-6">
-                            <button className="w-full bg-primary-600 hover:bg-primary-700 text-white font-bold py-3 rounded-xl transition-all shadow-lg shadow-primary-600/30">
-                                Run Diagnostics
-                            </button>
-                        </div>
-                    </div>
+                    <button className="mt-6 w-full py-3 bg-white/5 hover:bg-white/10 rounded-xl text-sm font-medium transition-colors border border-white/5">
+                        View All Alerts
+                    </button>
                 </div>
-            </main>
+            </div>
         </div>
     );
 };

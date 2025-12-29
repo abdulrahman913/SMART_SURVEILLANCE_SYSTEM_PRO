@@ -1,72 +1,110 @@
 import React from 'react';
-import Sidebar from '../../components/Sidebar';
 
 const ReportsPage = () => {
+    const reportHistory = [
+        { id: 1, name: 'Daily Security Summary', date: 'Dec 29, 2025', size: '2.4 MB', type: 'PDF' },
+        { id: 2, name: 'Weekly Incident Report', date: 'Dec 24, 2025', size: '15.1 MB', type: 'XLSX' },
+        { id: 3, name: 'Facial Match Log Q4', date: 'Dec 01, 2025', size: '8.9 MB', type: 'PDF' },
+        { id: 4, name: 'System Performance Audit', date: 'Nov 15, 2025', size: '1.2 MB', type: 'CSV' },
+    ];
+
     return (
-        <div className="flex bg-dark-bg text-gray-100 font-sans h-screen overflow-hidden">
-            <Sidebar />
+        <div className="space-y-8">
+            <header>
+                <h1 className="text-3xl font-bold text-white">Analytics & Reports</h1>
+                <p className="text-dark-muted mt-1">Generate and download detailed analytics for your system.</p>
+            </header>
 
-            <main className="flex-1 p-8 overflow-y-auto h-full custom-scrollbar">
-                <header className="mb-8 flex justify-between items-center">
-                    <div>
-                        <h2 className="text-2xl font-bold text-white font-display">System Analytics</h2>
-                        <p className="text-gray-400 mt-1">Detailed activity reports and detection trends</p>
-                    </div>
-                    <button className="bg-white/5 hover:bg-white/10 border border-white/10 px-4 py-2 rounded-lg text-sm transition-colors">
-                        Export PDF
-                    </button>
-                </header>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                {/* Generate Report Section */}
+                <div className="lg:col-span-1 glass-panel p-8 rounded-2xl flex flex-col">
+                    <h2 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
+                        <svg className="w-6 h-6 text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 17v-2m3 2v-4m3 2v-6m0 10v4a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2m3 2h10a2 2 0 012 2v10a2 2 0 01-2 2h-3" />
+                        </svg>
+                        Generate New Report
+                    </h2>
 
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                    {/* Activity Chart */}
-                    <div className="glass-panel p-6 rounded-2xl border border-white/10 h-96 flex flex-col">
-                        <h3 className="text-sm font-medium text-gray-400 mb-8 uppercase tracking-widest">Alerts Frequency (Last 7 Days)</h3>
-                        <div className="flex-1 flex items-end gap-3 pb-4">
-                            {[40, 70, 45, 90, 65, 80, 50].map((h, i) => (
-                                <div key={i} className="flex-1 bg-primary-500/10 rounded-t-lg relative group">
-                                    <div className="absolute inset-0 bg-primary-600 scale-y-0 origin-bottom group-hover:scale-y-100 transition-transform duration-500 rounded-t-lg shadow-[0_-4px_12px_rgba(59,130,246,0.3)]" style={{ height: `${h}%` }}></div>
-                                    <div className="bg-primary-500/20 rounded-t-lg h-full" style={{ height: `${h}%` }}></div>
-                                    <span className="absolute -bottom-6 left-1/2 -translate-x-1/2 text-[10px] text-gray-500">Day {i + 1}</span>
-                                </div>
-                            ))}
+                    <form className="space-y-6 flex-1">
+                        <div>
+                            <label className="block text-sm font-medium text-dark-muted mb-2">Report Type</label>
+                            <select className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white outline-none focus:border-primary-500 transition-colors">
+                                <option>Incident Summary</option>
+                                <option>Camera Uptime</option>
+                                <option>Target Recognition History</option>
+                                <option>System Audit Log</option>
+                            </select>
                         </div>
-                    </div>
 
-                    {/* Distribution Chart */}
-                    <div className="glass-panel p-6 rounded-2xl border border-white/10 h-96 flex flex-col">
-                        <h3 className="text-sm font-medium text-gray-400 mb-8 uppercase tracking-widest">Detection Distribution</h3>
-                        <div className="flex-1 space-y-8 py-4">
-                            <div className="space-y-2">
-                                <div className="flex justify-between text-xs">
-                                    <span className="text-white font-medium">Person Identified</span>
-                                    <span className="text-primary-400">1,242 detections (65%)</span>
-                                </div>
-                                <div className="w-full bg-white/5 h-2 rounded-full overflow-hidden border border-white/5">
-                                    <div className="bg-primary-500 h-full w-[65%] shadow-[0_0_8px_rgba(59,130,246,0.5)]"></div>
-                                </div>
+                        <div className="grid grid-cols-2 gap-4">
+                            <div>
+                                <label className="block text-sm font-medium text-dark-muted mb-2">Start Date</label>
+                                <input type="date" className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white outline-none focus:border-primary-500 transition-colors" />
                             </div>
-                            <div className="space-y-2">
-                                <div className="flex justify-between text-xs">
-                                    <span className="text-white font-medium">Authorized Vehicles</span>
-                                    <span className="text-accent-teal">482 detections (25%)</span>
-                                </div>
-                                <div className="w-full bg-white/5 h-2 rounded-full overflow-hidden border border-white/5">
-                                    <div className="bg-accent-teal h-full w-[25%] shadow-[0_0_8px_rgba(20,184,166,0.5)]"></div>
-                                </div>
-                            </div>
-                            <div className="space-y-2">
-                                <div className="flex justify-between text-xs">
-                                    <span className="text-white font-medium">Unknown Assets</span>
-                                    <span className="text-accent-purple">192 detections (10%)</span>
-                                </div>
-                                <div className="w-full bg-white/5 h-2 rounded-full overflow-hidden border border-white/5">
-                                    <div className="bg-accent-purple h-full w-[10%] shadow-[0_0_8px_rgba(168,85,247,0.5)]"></div>
-                                </div>
+                            <div>
+                                <label className="block text-sm font-medium text-dark-muted mb-2">End Date</label>
+                                <input type="date" className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white outline-none focus:border-primary-500 transition-colors" />
                             </div>
                         </div>
+
+                        <div>
+                            <label className="block text-sm font-medium text-dark-muted mb-2">Format</label>
+                            <div className="grid grid-cols-3 gap-2">
+                                {['PDF', 'Excel', 'CSV'].map(fmt => (
+                                    <button key={fmt} type="button" className="py-2 bg-white/5 border border-white/10 rounded-lg text-xs font-bold hover:bg-white/10 transition-all">{fmt}</button>
+                                ))}
+                            </div>
+                        </div>
+
+                        <button type="button" className="w-full bg-primary-500 hover:bg-primary-600 text-white font-bold py-4 rounded-xl transition-all shadow-glow mt-auto">
+                            Compile Report
+                        </button>
+                    </form>
+                </div>
+
+                {/* Report History */}
+                <div className="lg:col-span-2 glass-panel p-8 rounded-2xl">
+                    <h2 className="text-xl font-bold text-white mb-6">Generated Archive</h2>
+                    <div className="space-y-4">
+                        {reportHistory.map(report => (
+                            <div key={report.id} className="flex items-center justify-between p-4 rounded-xl bg-white/5 border border-white/5 hover:bg-white/10 transition-all group">
+                                <div className="flex items-center gap-4">
+                                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center font-bold text-xs ${report.type === 'PDF' ? 'bg-red-500/10 text-red-500' : 'bg-green-500/10 text-green-500'
+                                        }`}>
+                                        {report.type}
+                                    </div>
+                                    <div>
+                                        <h3 className="text-sm font-bold text-white">{report.name}</h3>
+                                        <p className="text-xs text-dark-muted">{report.date} • {report.size}</p>
+                                    </div>
+                                </div>
+                                <button className="p-3 bg-white/5 rounded-full text-dark-muted hover:text-primary-400 hover:bg-primary-500/10 transition-all">
+                                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                                    </svg>
+                                </button>
+                            </div>
+                        ))}
                     </div>
                 </div>
-            </main>
+            </div>
+
+            {/* Quick Analytics Summary */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {[
+                    { label: 'Avg Identity Match Match Accuracy', value: '98.4%', trend: '+0.2%' },
+                    { label: 'System Uptime (Monthly)', value: '99.98%', trend: 'Stable' },
+                    { label: 'Daily Data Throughput', value: '1.2 TB', trend: '+12%' },
+                ].map((stat, i) => (
+                    <div key={i} className="glass-panel p-6 rounded-2xl border-l-4 border-primary-500">
+                        <p className="text-xs font-bold text-dark-muted uppercase tracking-widest mb-2">{stat.label}</p>
+                        <div className="flex justify-between items-end">
+                            <p className="text-2xl font-bold text-white">{stat.value}</p>
+                            <span className="text-[10px] text-accent-teal font-bold">{stat.trend}</span>
+                        </div>
+                    </div>
+                ))}
+            </div>
         </div>
     );
 };

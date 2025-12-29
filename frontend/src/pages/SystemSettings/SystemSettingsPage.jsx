@@ -1,88 +1,107 @@
 import React, { useState } from 'react';
-import Sidebar from '../../components/Sidebar';
 
 const SystemSettingsPage = () => {
     const [settings, setSettings] = useState({
-        pushNotifications: true,
-        emailAlerts: false,
+        notifications: true,
+        aiThreshold: 75,
         retentionDays: 30,
-        aiConfidence: 0.75
+        emailAlerts: true,
+        darkMode: true
     });
 
+    const handleToggle = (key) => {
+        setSettings(prev => ({ ...prev, [key]: !prev[key] }));
+    };
+
     return (
-        <div className="flex bg-dark-bg text-gray-100 font-sans h-screen overflow-hidden">
-            <Sidebar />
+        <div className="space-y-8 max-w-4xl mx-auto">
+            <header>
+                <h1 className="text-3xl font-bold text-white">System Settings</h1>
+                <p className="text-dark-muted mt-1">Configure global parameters and security protocols.</p>
+            </header>
 
-            <main className="flex-1 p-8 overflow-y-auto h-full custom-scrollbar">
-                <header className="mb-8">
-                    <h2 className="text-2xl font-bold text-white font-display text-gradient">System Settings</h2>
-                    <p className="text-gray-400 mt-1">Configure global application parameters and external integrations</p>
-                </header>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                {/* General Settings */}
+                <div className="glass-panel p-8 rounded-2xl space-y-6">
+                    <h2 className="text-xl font-bold text-white mb-4">Core Preferences</h2>
 
-                <div className="grid grid-cols-1 xl:grid-cols-2 gap-8 max-w-6xl">
-                    <section className="space-y-8">
-                        <div className="glass-panel p-6 rounded-2xl border border-white/10">
-                            <h3 className="text-lg font-medium text-white mb-6 flex items-center gap-2">
-                                <span className="w-1.5 h-6 bg-primary-500 rounded-full"></span>
-                                Application Settings
-                            </h3>
-                            <div className="space-y-6">
-                                <div className="flex justify-between items-center p-3 hover:bg-white/5 rounded-xl transition-colors">
-                                    <div>
-                                        <div className="text-sm font-medium">Real-time Push Notifications</div>
-                                        <div className="text-xs text-gray-500">Alert staff immediately via browser notifications</div>
-                                    </div>
-                                    <label className="relative inline-flex items-center cursor-pointer">
-                                        <input type="checkbox" className="sr-only peer" checked={settings.pushNotifications} onChange={() => setSettings({ ...settings, pushNotifications: !settings.pushNotifications })} />
-                                        <div className="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-600"></div>
-                                    </label>
-                                </div>
-                                <div className="flex justify-between items-center p-3 hover:bg-white/5 rounded-xl transition-colors">
-                                    <div>
-                                        <div className="text-sm font-medium">Critical Email Alerts</div>
-                                        <div className="text-xs text-gray-500">Send logs to administrator email</div>
-                                    </div>
-                                    <label className="relative inline-flex items-center cursor-pointer">
-                                        <input type="checkbox" className="sr-only peer" checked={settings.emailAlerts} onChange={() => setSettings({ ...settings, emailAlerts: !settings.emailAlerts })} />
-                                        <div className="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-600"></div>
-                                    </label>
-                                </div>
-                                <div>
-                                    <label className="block text-sm font-medium mb-2">AI Detection Confidence Threshold</label>
-                                    <input type="range" min="0" max="1" step="0.05" value={settings.aiConfidence} onChange={(e) => setSettings({ ...settings, aiConfidence: parseFloat(e.target.value) })} className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-primary-500" />
-                                    <div className="flex justify-between text-xs text-gray-500 mt-2">
-                                        <span>Lenient</span>
-                                        <span className="font-bold text-primary-400">Current: {settings.aiConfidence * 100}%</span>
-                                        <span>Strict</span>
-                                    </div>
-                                </div>
-                            </div>
+                    <div className="flex items-center justify-between">
+                        <div>
+                            <p className="text-sm font-bold text-white">Desktop Notifications</p>
+                            <p className="text-xs text-dark-muted">Show real-time alerts on system desktop.</p>
                         </div>
-                    </section>
+                        <button
+                            onClick={() => handleToggle('notifications')}
+                            className={`w-12 h-6 rounded-full transition-all relative ${settings.notifications ? 'bg-primary-500' : 'bg-white/10'}`}
+                        >
+                            <div className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-all ${settings.notifications ? 'left-7' : 'left-1'}`} />
+                        </button>
+                    </div>
 
-                    <section className="space-y-8">
-                        <div className="glass-panel p-6 rounded-2xl border border-white/10">
-                            <h3 className="text-lg font-medium text-white mb-6 flex items-center gap-2">
-                                <span className="w-1.5 h-6 bg-accent-teal rounded-full"></span>
-                                API & Cloud Integrations
-                            </h3>
-                            <div className="space-y-4">
-                                <div>
-                                    <label className="block text-xs text-gray-400 mb-1 font-bold uppercase">Firebase Project ID</label>
-                                    <input type="text" placeholder="smart-surveillance-xxx" className="w-full bg-dark-bg/50 border border-white/10 rounded-xl p-3 text-sm focus:border-primary-500 transition-colors" />
-                                </div>
-                                <div>
-                                    <label className="block text-xs text-gray-400 mb-1 font-bold uppercase">Cloud Storage Path (S3/GCS)</label>
-                                    <input type="text" placeholder="gs://surveillance-archive-01" className="w-full bg-dark-bg/50 border border-white/10 rounded-xl p-3 text-sm focus:border-primary-500 transition-colors" />
-                                </div>
-                                <button className="w-full bg-primary-600 hover:bg-primary-700 py-3 rounded-xl text-sm font-bold shadow-lg shadow-primary-600/20 transition-all mt-4">
-                                    Update Configuration
-                                </button>
-                            </div>
+                    <div className="flex items-center justify-between">
+                        <div>
+                            <p className="text-sm font-bold text-white">Email Integration</p>
+                            <p className="text-xs text-dark-muted">Send security summaries via email.</p>
                         </div>
-                    </section>
+                        <button
+                            onClick={() => handleToggle('emailAlerts')}
+                            className={`w-12 h-6 rounded-full transition-all relative ${settings.emailAlerts ? 'bg-primary-500' : 'bg-white/10'}`}
+                        >
+                            <div className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-all ${settings.emailAlerts ? 'left-7' : 'left-1'}`} />
+                        </button>
+                    </div>
+
+                    <div className="pt-4">
+                        <label className="block text-sm font-bold text-white mb-4">AI Recognition Threshold ({settings.aiThreshold}%)</label>
+                        <input
+                            type="range"
+                            min="50"
+                            max="99"
+                            value={settings.aiThreshold}
+                            onChange={(e) => setSettings(prev => ({ ...prev, aiThreshold: e.target.value }))}
+                            className="w-full h-1.5 bg-white/10 rounded-lg appearance-none cursor-pointer accent-primary-500"
+                        />
+                        <div className="flex justify-between mt-2 text-[10px] text-dark-muted font-bold uppercase">
+                            <span>Balanced</span>
+                            <span>Strict</span>
+                        </div>
+                    </div>
                 </div>
-            </main>
+
+                {/* Data Management */}
+                <div className="glass-panel p-8 rounded-2xl space-y-6">
+                    <h2 className="text-xl font-bold text-white mb-4">Storage & Privacy</h2>
+
+                    <div>
+                        <label className="block text-sm font-bold text-white mb-2">Video Retention Period</label>
+                        <select
+                            value={settings.retentionDays}
+                            onChange={(e) => setSettings(prev => ({ ...prev, retentionDays: e.target.value }))}
+                            className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white outline-none focus:border-primary-500 transition-colors"
+                        >
+                            <option value="7">7 Days</option>
+                            <option value="30">30 Days</option>
+                            <option value="90">90 Days</option>
+                            <option value="365">1 Year</option>
+                        </select>
+                        <p className="text-[10px] text-dark-muted mt-2 font-medium italic">* Footage older than this will be permanently purged.</p>
+                    </div>
+
+                    <div className="pt-4 space-y-4">
+                        <button className="w-full py-3 bg-accent-rose/10 hover:bg-accent-rose/20 text-accent-rose rounded-xl text-sm font-bold border border-accent-rose/20 transition-all">
+                            Purge All Cached AI Models
+                        </button>
+                        <button className="w-full py-3 bg-white/5 hover:bg-white/10 text-white rounded-xl text-sm font-bold border border-white/10 transition-all">
+                            Export System Audit Log
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div className="flex justify-end gap-4 pt-4 border-t border-white/5">
+                <button className="px-8 py-3 bg-white/5 hover:bg-white/10 text-white rounded-xl font-bold transition-all">Reset Defaults</button>
+                <button className="px-8 py-3 bg-primary-500 hover:bg-primary-600 text-white rounded-xl font-bold transition-all shadow-glow">Save Synchronization</button>
+            </div>
         </div>
     );
 };

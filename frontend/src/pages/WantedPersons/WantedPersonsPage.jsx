@@ -1,85 +1,138 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import Sidebar from '../../components/Sidebar';
-import authService from '../../services/auth.service';
-import wantedService from '../../services/wanted.service';
+import React, { useState } from 'react';
 
 const WantedPersonsPage = () => {
-    const [persons, setPersons] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const navigate = useNavigate();
+    const [targets, setTargets] = useState([
+        { id: 1, name: 'John Doe', category: 'Blacklist', priority: 'High', lastSeen: '2025-12-28', status: 'Active' },
+        { id: 2, name: 'Jane Smith', category: 'V.I.P', priority: 'Medium', lastSeen: '2025-12-25', status: 'Active' },
+        { id: 3, name: 'Unknown Target', category: 'Suspicious', priority: 'Low', lastSeen: 'Never', status: 'Inactive' },
+    ]);
 
-    useEffect(() => {
-        if (!authService.getCurrentUser()) {
-            navigate('/login');
-            return;
-        }
-
-        const fetchPersons = async () => {
-            try {
-                const data = await wantedService.getWantedPersons();
-                setPersons(data);
-            } catch (error) {
-                console.error("Failed to fetch wanted persons", error);
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        fetchPersons();
-    }, [navigate]);
+    const [isModalOpen, setIsModalOpen] = useState(false);
 
     return (
-        <div className="flex h-screen bg-dark-bg text-gray-100 font-sans overflow-hidden">
-            <Sidebar />
+        <div className="space-y-6">
+            <header className="flex justify-between items-center">
+                <div>
+                    <h1 className="text-3xl font-bold text-white">Target Tracking</h1>
+                    <p className="text-dark-muted mt-1">Manage individuals for automated facial recognition alerts.</p>
+                </div>
+                <button
+                    onClick={() => setIsModalOpen(true)}
+                    className="bg-accent-teal hover:bg-teal-600 text-white px-6 py-3 rounded-xl font-semibold transition-all shadow-glow flex items-center gap-2"
+                >
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+                    </svg>
+                    Register Target
+                </button>
+            </header>
 
-            <main className="flex-1 p-8 overflow-y-auto h-full custom-scrollbar">
-                <header className="flex justify-between items-center mb-8">
-                    <div>
-                        <h2 className="text-2xl font-bold text-white font-display">Wanted Persons</h2>
-                        <p className="text-gray-400 mt-1">Database of flagged targets for facial recognition</p>
-                    </div>
-                    <button className="bg-accent-teal hover:bg-teal-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
-                        Add Target
-                    </button>
-                </header>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                {targets.map((target) => (
+                    <div key={target.id} className="glass-panel rounded-2xl p-6 group relative overflow-hidden">
+                        <div className="absolute top-0 right-0 w-32 h-32 bg-accent-teal/5 rounded-full blur-2xl -mr-16 -mt-16 group-hover:bg-accent-teal/10 transition-colors" />
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {persons.map(p => (
-                        <div key={p.id} className="glass-panel p-6 rounded-xl border border-white/10 hover:border-primary-500/30 transition-all group">
-                            <div className="flex items-start justify-between mb-4">
-                                <div className="w-20 h-20 bg-white/5 rounded-lg flex items-center justify-center border border-white/5 group-hover:border-primary-500/30 transition-colors overflow-hidden">
-                                    <svg className="w-12 h-12 text-gray-700" fill="currentColor" viewBox="0 0 20 20">
-                                        <path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" />
+                        <div className="relative z-10">
+                            <div className="w-20 h-20 rounded-2xl bg-white/5 border border-white/10 mb-6 flex items-center justify-center overflow-hidden">
+                                <svg className="w-10 h-10 text-dark-muted group-hover:text-accent-teal transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                </svg>
+                            </div>
+
+                            <div className="mb-4">
+                                <h3 className="text-xl font-bold text-white mb-1">{target.name}</h3>
+                                <p className="text-xs font-bold text-accent-teal uppercase tracking-widest">{target.category}</p>
+                            </div>
+
+                            <div className="space-y-3 pt-4 border-t border-white/5">
+                                <div className="flex justify-between text-sm">
+                                    <span className="text-dark-muted">Priority:</span>
+                                    <span className={`font-bold ${target.priority === 'High' ? 'text-accent-rose' : 'text-white'}`}>{target.priority}</span>
+                                </div>
+                                <div className="flex justify-between text-sm">
+                                    <span className="text-dark-muted">Last Seen:</span>
+                                    <span className="text-white">{target.lastSeen}</span>
+                                </div>
+                                <div className="flex justify-between text-sm">
+                                    <span className="text-dark-muted">Status:</span>
+                                    <span className={target.status === 'Active' ? 'text-green-400' : 'text-red-400'}>{target.status}</span>
+                                </div>
+                            </div>
+
+                            <div className="mt-6 flex gap-2">
+                                <button className="flex-1 py-2 bg-white/5 hover:bg-white/10 rounded-lg text-xs font-bold transition-all border border-white/5">Edit Profile</button>
+                                <button className="p-2 bg-white/5 hover:bg-accent-rose/20 hover:text-accent-rose rounded-lg transition-all border border-white/5">
+                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                     </svg>
-                                </div>
-                                <span className={`px-2 py-1 rounded text-[10px] uppercase font-bold tracking-wider ${p.threat_level === 'high' ? 'bg-red-500/10 text-red-500' :
-                                    p.threat_level === 'medium' ? 'bg-orange-500/10 text-orange-500' :
-                                        'bg-green-500/10 text-green-500'
-                                    }`}>
-                                    {p.threat_level} Threat
-                                </span>
-                            </div>
-                            <h3 className="text-lg font-bold text-white mb-1">{p.name}</h3>
-                            <p className="text-primary-400 text-sm mb-4">Alias: {p.alias}</p>
-                            <div className="space-y-3 py-4 border-y border-white/5">
-                                <div className="flex justify-between text-xs">
-                                    <span className="text-gray-500 italic">Last Seen Area</span>
-                                    <span className="text-gray-300 font-medium">{p.last_seen_area}</span>
-                                </div>
-                                <div className="flex justify-between text-xs">
-                                    <span className="text-gray-500 italic">Tracking Status</span>
-                                    <span className="text-accent-teal font-medium uppercase tracking-tighter">{p.status}</span>
-                                </div>
-                            </div>
-                            <div className="mt-4 flex gap-2">
-                                <button className="flex-1 bg-white/5 hover:bg-white/10 text-xs py-2 rounded-lg transition-colors">View Logs</button>
-                                <button className="flex-1 bg-white/5 hover:bg-white/10 text-xs py-2 rounded-lg transition-colors">Edit File</button>
+                                </button>
                             </div>
                         </div>
-                    ))}
+                    </div>
+                ))}
+            </div>
+
+            {isModalOpen && (
+                <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+                    <div className="bg-dark-card w-full max-w-lg rounded-2xl border border-white/10 shadow-glass p-8 relative">
+                        <button
+                            onClick={() => setIsModalOpen(false)}
+                            className="absolute top-6 right-6 text-dark-muted hover:text-white transition-colors"
+                        >
+                            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                        <h2 className="text-2xl font-bold text-white mb-2">Register New Target</h2>
+                        <p className="text-dark-muted mb-8">Upload a photo and details for automated recognition.</p>
+
+                        <form className="space-y-6">
+                            <div className="flex gap-6">
+                                <div className="w-32 h-32 rounded-2xl bg-white/5 border-2 border-dashed border-white/10 flex flex-col items-center justify-center cursor-pointer hover:border-accent-teal transition-colors shrink-0">
+                                    <svg className="w-8 h-8 text-dark-muted mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                    </svg>
+                                    <span className="text-[10px] text-dark-muted font-bold uppercase tracking-wider">Upload ID</span>
+                                </div>
+                                <div className="flex-1 space-y-4">
+                                    <div>
+                                        <label className="block text-sm font-medium text-dark-muted mb-2">Full Name</label>
+                                        <input type="text" className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white outline-none focus:border-accent-teal transition-colors" placeholder="e.g. John Doe" />
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-medium text-dark-muted mb-2">Category</label>
+                                        <select className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white outline-none focus:border-accent-teal transition-colors">
+                                            <option>Blacklist</option>
+                                            <option>V.I.P</option>
+                                            <option>Staff</option>
+                                            <option>Suspicious</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label className="block text-sm font-medium text-dark-muted mb-2">Priority Level</label>
+                                    <select className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white outline-none focus:border-accent-teal transition-colors">
+                                        <option>High</option>
+                                        <option>Medium</option>
+                                        <option>Low</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-dark-muted mb-2">Tracking ID</label>
+                                    <input type="text" className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white outline-none focus:border-accent-teal transition-colors" placeholder="Generated automatically" disabled />
+                                </div>
+                            </div>
+
+                            <button type="button" className="w-full bg-accent-teal hover:bg-teal-600 text-white font-bold py-4 rounded-xl transition-all shadow-glow mt-4">
+                                Register Target & Sync AI
+                            </button>
+                        </form>
+                    </div>
                 </div>
-            </main>
+            )}
         </div>
     );
 };
