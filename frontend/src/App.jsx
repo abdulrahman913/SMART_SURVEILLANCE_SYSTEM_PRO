@@ -1,13 +1,49 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect } from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { requestForToken, onMessageListener } from './firebase';
+
+import LoginPage from './pages/Login/LoginPage';
+import DashboardPage from './pages/Dashboard/DashboardPage';
+import ForgotPasswordPage from './pages/PasswordReset/ForgotPasswordPage';
+import ResetPasswordPage from './pages/PasswordReset/ResetPasswordPage';
+
+import CameraManagementPage from './pages/CameraManagement/CameraManagementPage';
+import LiveMonitoringPage from './pages/LiveMonitoring/LiveMonitoringPage';
+import AlertsLogPage from './pages/AlertsLog/AlertsLogPage';
+
+import UserManagementPage from './pages/UserManagement/UserManagementPage';
+import WantedPersonsPage from './pages/WantedPersons/WantedPersonsPage';
+import SystemSettingsPage from './pages/SystemSettings/SystemSettingsPage';
+import ReportsPage from './pages/Reports/ReportsPage';
 
 function App() {
+    useEffect(() => {
+        requestForToken();
+        onMessageListener()
+            .then((payload) => {
+                console.log('Notification in foreground:', payload);
+                // Here you could show a toast notification
+            })
+            .catch((err) => console.log('Firebase error:', err));
+    }, []);
+
     return (
-        <div className="min-h-screen bg-gray-100 flex items-center justify-center">
-            <div className="bg-white p-8 rounded-lg shadow-md">
-                <h1 className="text-2xl font-bold mb-4 text-blue-600">Smart Surveillance System</h1>
-                <p className="text-gray-700">System is ready.</p>
-            </div>
-        </div>
+        <Router>
+            <Routes>
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+                <Route path="/reset-password/:uid/:token" element={<ResetPasswordPage />} />
+                <Route path="/dashboard" element={<DashboardPage />} />
+                <Route path="/cameras" element={<CameraManagementPage />} />
+                <Route path="/live" element={<LiveMonitoringPage />} />
+                <Route path="/alerts" element={<AlertsLogPage />} />
+                <Route path="/users" element={<UserManagementPage />} />
+                <Route path="/wanted" element={<WantedPersonsPage />} />
+                <Route path="/settings" element={<SystemSettingsPage />} />
+                <Route path="/reports" element={<ReportsPage />} />
+                <Route path="/" element={<Navigate to="/dashboard" replace />} />
+            </Routes>
+        </Router>
     );
 }
 

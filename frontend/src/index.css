@@ -6,11 +6,21 @@
 
 @layer base {
   body {
-    @apply bg-dark-bg text-dark-text font-sans antialiased selection:bg-primary-500 selection:text-white;
+    @apply bg-dark-bg text-dark-text font-sans antialiased selection:bg-primary-500 selection:text-white overflow-hidden;
+    background: radial-gradient(circle at 50% 50%, #1a1a2e 0%, #0d0d15 100%);
   }
-  
-  h1, h2, h3, h4, h5, h6 {
-    @apply font-display tracking-tight text-white;
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-display tracking-tight text-white mb-2;
+  }
+
+  .text-gradient {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-primary-400 to-accent-teal font-bold;
   }
 }
 
@@ -18,7 +28,7 @@
   .glass-panel {
     @apply bg-dark-card/60 backdrop-blur-md border border-white/10 shadow-glass;
   }
-  
+
   .glass-panel-hover {
     @apply hover:bg-dark-card/80 transition-all duration-300;
   }
